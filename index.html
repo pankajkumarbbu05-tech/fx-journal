@@ -301,10 +301,32 @@ details.tr .body{border-top:1px solid var(--line);padding:14px 16px 16px}
 .sf b{font-size:.95rem}.sf .r{text-align:right}
 @media (max-width:1000px){.sg{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.sv{font-size:1.5rem}.sc{padding:14px;min-height:180px}.sh2{font-size:.85rem}}
+
+/* ---- Cloud login ---- */
+body.locked>header,body.locked>main,body.locked>nav{display:none}
+#auth{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+body.locked #auth{display:flex}
+#af.auth-box{width:100%;max-width:380px;padding:26px;border-radius:16px}
+.auth-box h1{margin:0 0 4px;font-size:1.4rem;font-weight:600}
+.auth-box>p{color:var(--mute);margin:0 0 18px;font-size:.9rem}
+.auth-box .fld{margin-bottom:12px}
+.auth-box button{width:100%;margin-top:8px}
+#amsg{min-height:1.3em;font-size:.85rem;margin:6px 0 0}
+#amsg.err{color:var(--loss)}#amsg.ok{color:var(--win)}
+#sy{font-size:.75rem;color:var(--mute);white-space:nowrap}
+.acts button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- Profile (name + picture) ---- */
+.acts button.av{border-radius:50%;overflow:hidden;border:0;background:var(--accent);color:#fff;font-weight:600;font-size:1rem}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.pn{font-weight:600;font-size:.95rem;letter-spacing:.02em}
+.pnm{display:none;font-weight:600;color:var(--ink);margin-right:6px}
+@media (max-width:520px){.pn,#sy{display:none}.pnm{display:inline}.acts{gap:7px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
-<body>
-<header class="bar"><div><h1 id="pt">PankajFX</h1><p id="pd"></p></div><div class="acts"><button type="button" id="th" aria-label="Switch light or dark theme">☾</button><a class="plus" href="#new" aria-label="New trade">+</a></div></header>
+<body class="locked">
+<header class="bar"><div><h1 id="pt">Dashboard</h1><p><b class="pnm">BULLFX</b><span id="pd"></span></p></div><div class="acts"><button type="button" class="av" id="av" aria-label="Change profile picture" title="Change profile picture"><img id="avi" alt="" hidden><span id="avl">B</span></button><span class="pn">BULLFX</span><input type="file" id="avf" accept="image/*" hidden><span id="sy" aria-live="polite"></span><button type="button" id="lo" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button><button type="button" id="th" aria-label="Switch light or dark theme">☾</button><a class="plus" href="#new" aria-label="New trade">+</a></div></header>
 <main>
 <section id="v-dashboard">
 <div class="kpis" id="kpis"></div>
@@ -312,7 +334,6 @@ details.tr .body{border-top:1px solid var(--line);padding:14px 16px 16px}
 </section>
 
 <section id="v-analytics" hidden>
-<div class="kpis k5" id="ak"></div>
 <section class="card" id="dc"></section>
 <div class="sess" id="sess"></div>
 <section class="card" id="ov"></section>
@@ -402,7 +423,7 @@ details.tr .body{border-top:1px solid var(--line);padding:14px 16px 16px}
 </main>
 
 <nav><div class="brand"><i>FX</i>Forex Journal</div><div class="links">
-<a href="#dashboard" id="t-dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>PankajFX</a>
+<a href="#dashboard" id="t-dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard</a>
 <a href="#analytics" id="t-analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</a>
 <a href="#history" id="t-history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
 <a href="#trades" id="t-trades"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trades</a>
@@ -410,6 +431,14 @@ details.tr .body{border-top:1px solid var(--line);padding:14px 16px 16px}
 </div></nav>
 <div id="toast" hidden></div>
 <div id="big"><img alt="Screenshot"></div>
+<div id="auth"><form id="af" class="auth-box" novalidate>
+<h1>Forex Journal</h1><p>Log in to see your trades on every device.</p>
+<div class="fld"><label for="aem">Email</label><input id="aem" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+<div class="fld"><label for="apw">Password (min 6 characters)</label><input id="apw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+<button class="primary" type="submit" id="ali">Log in</button>
+<button type="button" id="asu">Create account</button>
+<div id="amsg" role="status"></div>
+</form></div>
 
 <script>
 (function(){
@@ -427,8 +456,189 @@ function mins(a,b){if(!a||!b)return null;var p=a.split(':'),q=b.split(':'),m=(q[
 function hold(a,b){var m=mins(a,b);if(m===null)return '–';var h=Math.floor(m/60);return (h?h+'h ':'')+(m%60)+'m'}
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
-function save(){try{if(db){var t=db.transaction('k','readwrite');t.objectStore('k').put(data,'data');t.onerror=function(){toast('Could not save. Please download a backup.')};return}localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Storage is blocked: data will only last for this session. Please download a backup.')}}
-function load(cb){try{var r=indexedDB.open('fxj',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){db=r.result;var g=db.transaction('k').objectStore('k').get('data');g.onsuccess=function(){cb(g.result||[])};g.onerror=function(){cb([])}};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+
+/* ================= Supabase cloud sync ================= */
+var SB_URL='https://zxvlegrevsbktlxkkoyl.supabase.co';
+var SB_KEY='sb_publishable_CuO4zFmdSgn2idgHmaJ5dA_mLFhiU4g';
+var sb=null,uid=null,cloudOk=false,syncing=false,again=false,fails=0,legacy=false,snap={},noImg={},orig={};
+var urlOk=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SB_URL)&&SB_URL.indexOf('YOUR-PROJECT-REF')<0;
+try{if(window.supabase&&urlOk)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){sb=null}
+function setSy(t){var s=$('sy');if(s)s.textContent=t||''}
+function amsg(t,k){var m=$('amsg');m.textContent=t||'';m.className=k||''}
+/* small local cache (IndexedDB) used only as an offline read-only fallback */
+function idb(cb){if(db)return cb(db);try{var r=indexedDB.open('fxj',1);r.onupgradeneeded=function(){r.result.createObjectStore('k')};r.onsuccess=function(){db=r.result;cb(db)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function kvGet(k,cb){idb(function(d){if(!d)return cb(null);try{var g=d.transaction('k').objectStore('k').get(k);g.onsuccess=function(){cb(g.result==null?null:g.result)};g.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+function kvSet(k,v){idb(function(d){if(!d)return;try{d.transaction('k','readwrite').objectStore('k').put(v,k)}catch(e){}})}
+function kvDel(k){idb(function(d){if(!d)return;try{d.transaction('k','readwrite').objectStore('k').delete(k)}catch(e){}})}
+function cacheSave(){if(uid&&!Object.keys(noImg).length)kvSet('cache_'+uid,data)}
+/* row helpers */
+function canon(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(canon);var o={};Object.keys(v).sort().forEach(function(k){o[k]=canon(v[k])});return o}return v}
+function parts(e){var d={};for(var k in e)if(k!=='imgs')d[k]=e[k];return d}
+function dOK(x){return /^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:null}
+function keyOf(d,im){return JSON.stringify(canon([d,im||{},dOK(d.date),d.pair||null,d.out||null,d.profit]))}
+function toRow(e){var d=parts(e);return{user_id:uid,id:e.id,trade_date:dOK(d.date),pair:d.pair||null,outcome:d.out||null,profit:Number(d.profit)||0,data:d,imgs:e.imgs||{}}}
+function byId(id){for(var i=0;i<data.length;i++)if(String(data[i].id)===String(id))return data[i];return null}
+function noShots(){return {before:'',entry:'',after:''}}
+function hasShot(m){return !!(m&&(m.before||m.entry||m.after))}
+function chunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
+function legacyDone(){if(legacy){legacy=false;kvDel('data');try{localStorage.removeItem(KEY)}catch(e){}}}
+
+/* push only what changed (new / edited / deleted trades) to Supabase */
+function cloudSync(){
+ if(!sb||!uid||!cloudOk)return;
+ if(syncing){again=true;return}
+ var up=[],cur={};
+ data.forEach(function(e){cur[e.id]=1;if(noImg[e.id])return;var k=keyOf(parts(e),e.imgs);if(snap[e.id]!==k)up.push({e:e,k:k})});
+ var del=Object.keys(snap).filter(function(id){return !cur[id]});
+ if(!up.length&&!del.length){setSy('☁ Synced');legacyDone();return}
+ syncing=true;setSy('Syncing…');
+ var p=Promise.resolve();
+ chunk(up,10).forEach(function(c){p=p.then(function(){
+  return sb.from('trades').upsert(c.map(function(x){return toRow(x.e)}),{onConflict:'user_id,id'}).then(function(r){if(r.error)throw r.error;c.forEach(function(x){snap[x.e.id]=x.k})})})});
+ chunk(del,100).forEach(function(c){p=p.then(function(){
+  return sb.from('trades').delete().eq('user_id',uid).in('id',c).then(function(r){if(r.error)throw r.error;c.forEach(function(id){delete snap[id]})})})});
+ p.then(function(){fails=0;setSy('☁ Synced');cacheSave();legacyDone()})
+  .catch(function(e){fails++;setSy('⚠ Not synced');if(fails===1)toast('Cloud sync failed: '+((e&&e.message)||'network error'));if(fails<4)setTimeout(cloudSync,8000*fails)})
+  .then(function(){syncing=false;if(again){again=false;cloudSync()}});
+}
+function save(){
+ if(!uid||!cloudOk){toast('Cloud is not connected, so this change was NOT saved. Check your internet and reload.');return}
+ fails=0;cloudSync();
+}
+/* pull all trades (without screenshots first, so the app opens fast) */
+function cloudLoad(done){
+ var out=[],from=0,PAGE=500;
+ (function pg(){
+  sb.from('trades').select('id,data').eq('user_id',uid).order('id',{ascending:true}).range(from,from+PAGE-1).then(function(r){
+   if(r.error){done(false);return}
+   r.data.forEach(function(x){var e=x.data||{};e.id=x.id;e.imgs=noShots();orig[x.id]=parts(e);snap[x.id]='pending';noImg[x.id]=1;out.push(e)});
+   if(r.data.length===PAGE){from+=PAGE;pg()}else done(true,out)
+  },function(){done(false)})
+ })();
+}
+/* then fetch screenshots in the background, a few trades at a time */
+function loadShots(){
+ var ids=Object.keys(noImg),me=uid;
+ (function next(){
+  if(uid!==me)return;
+  var b=ids.splice(0,10);
+  if(!b.length){cacheSave();cloudSync();return}
+  sb.from('trades').select('id,imgs').eq('user_id',me).in('id',b).then(function(r){
+   if(uid!==me)return;
+   if(r.error){b.forEach(function(id){delete noImg[id];delete snap[id]});toast('Could not load some screenshots.');next();return}
+   var got={};r.data.forEach(function(x){got[x.id]=x.imgs||{}});
+   b.forEach(function(id){
+    var im=Object.assign(noShots(),got[id]||{}),d=orig[id];
+    if(d&&snap[id]!==undefined)snap[id]=keyOf(d,im);
+    delete noImg[id];delete orig[id];
+    var e=byId(id);if(e&&!hasShot(e.imgs))e.imgs=im;
+   });
+   try{render()}catch(x){}
+   cloudSync();next();
+  },function(){b.forEach(function(id){delete noImg[id];delete snap[id]});next()});
+ })();
+}
+
+/* ---------- profile picture (cached on device + saved in Supabase "profiles") ---------- */
+var AVK='fxj-av-';
+function setAvatar(src){var i=$('avi'),l=$('avl');if(src){i.src=src;i.hidden=false;l.hidden=true}else{i.removeAttribute('src');i.hidden=true;l.hidden=false}}
+function pushAvatar(u,quiet){
+ if(!sb||!uid)return;
+ sb.from('profiles').upsert({user_id:uid,avatar:u},{onConflict:'user_id'}).then(function(r){
+  if(r.error){if(!quiet)toast('Picture saved on this device only (run the profiles SQL to sync it): '+r.error.message)}
+  else if(!quiet)toast('Profile picture updated');
+ },function(){if(!quiet)toast('Picture saved on this device only (no internet).')});
+}
+function loadAvatar(){
+ var me=uid,c=null;
+ try{c=localStorage.getItem(AVK+me);if(c)setAvatar(c)}catch(e){}
+ if(!sb)return;
+ sb.from('profiles').select('avatar').eq('user_id',me).maybeSingle().then(function(r){
+  if(uid!==me||r.error)return;
+  if(r.data&&r.data.avatar){setAvatar(r.data.avatar);try{localStorage.setItem(AVK+me,r.data.avatar)}catch(e){}}
+  else if(c)pushAvatar(c,true);
+ },function(){});
+}
+$('av').onclick=function(){$('avf').click()};
+$('avf').onchange=function(){
+ var fl=this.files[0];this.value='';
+ if(!fl||!uid)return;
+ if(!/^image\//.test(fl.type)){toast('Please choose an image file.');return}
+ var r=new FileReader();
+ r.onload=function(){var i=new Image();
+  i.onload=function(){
+   var S=160,c=document.createElement('canvas');c.width=c.height=S;
+   var m=Math.min(i.width,i.height),sx=(i.width-m)/2,sy=(i.height-m)/2;
+   c.getContext('2d').drawImage(i,sx,sy,m,m,0,0,S,S);
+   var u=c.toDataURL('image/jpeg',.82);
+   setAvatar(u);try{localStorage.setItem(AVK+uid,u)}catch(e){}
+   pushAvatar(u,false);
+  };
+  i.onerror=function(){toast('This image could not be opened.')};i.src=r.result};
+ r.readAsDataURL(fl);
+};
+/* ---------- session handling ---------- */
+function start(u){
+ uid=u.id;snap={};noImg={};orig={};data=[];cloudOk=false;legacy=false;
+ document.body.classList.remove('locked');setSy('Loading…');loadAvatar();
+ cloudLoad(function(ok,rows){
+  if(ok){
+   data=rows;cloudOk=true;
+   kvGet('data',function(old){
+    var ls=null;try{ls=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+    var leg=[].concat(Array.isArray(old)?old:[],Array.isArray(ls)?ls:[]),have={},n=0;
+    data.forEach(function(e){have[e.id]=1});
+    leg.forEach(function(e){if(e&&e.id!=null&&!have[e.id]){have[e.id]=1;data.push(e);n++}});
+    legacy=leg.length>0;
+    boot();
+    if(n)toast(n+' older trade'+(n>1?'s':'')+' from this device uploaded to the cloud');
+    setSy('☁ Synced');cloudSync();loadShots();
+   });
+  }else{
+   kvGet('cache_'+uid,function(c){
+    data=Array.isArray(c)?c:[];cloudOk=false;boot();setSy('⚠ Offline');
+    toast(data.length?'Offline: showing your last synced copy. Changes cannot be saved until you are online.':'Could not reach the cloud. Check your internet connection.');
+   });
+  }
+ });
+}
+function stop(){
+ var old=uid;uid=null;cloudOk=false;snap={};noImg={};orig={};data=[];
+ try{$('f').reset();render()}catch(e){}
+ $('apw').value='';document.body.classList.add('locked');setSy('');setAvatar('');
+ if(old){kvDel('cache_'+old);try{localStorage.removeItem(AVK+old)}catch(e){}}
+}
+function setBusy(b){$('ali').disabled=b;$('asu').disabled=b}
+function doAuth(mode){
+ if(!sb){amsg(urlOk?'Supabase library could not load. Check your internet.':'Set your Supabase Project URL in the code (SB_URL) first.','err');return}
+ var em=$('aem').value.trim(),pw=$('apw').value;
+ if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){amsg('Enter a valid email and a password of at least 6 characters.','err');return}
+ amsg('Please wait…');setBusy(true);
+ var p=mode==='in'?sb.auth.signInWithPassword({email:em,password:pw}):sb.auth.signUp({email:em,password:pw});
+ p.then(function(r){
+  setBusy(false);
+  if(r.error){amsg(r.error.message,'err');return}
+  if(mode==='up'&&!(r.data&&r.data.session))amsg('Account created. Open the confirmation email, then log in here.','ok');
+  else amsg('');
+ },function(){setBusy(false);amsg('Network error. Check your internet connection.','err')});
+}
+$('af').addEventListener('submit',function(ev){ev.preventDefault();doAuth('in')});
+$('asu').onclick=function(){doAuth('up')};
+$('lo').onclick=function(){
+ if(!sb)return;
+ if(syncing||Object.keys(noImg).length){toast('Still syncing, try again in a moment.');return}
+ if(cloudOk&&fails>0&&!confirm('Some changes are not synced yet. Log out anyway?'))return;
+ sb.auth.signOut();
+};
+window.addEventListener('online',function(){if(uid&&!cloudOk)start({id:uid});else cloudSync()});
+if(sb){
+ sb.auth.onAuthStateChange(function(ev,s){
+  if(s&&s.user){if(uid!==s.user.id)setTimeout(function(){start(s.user)},0)}
+  else setTimeout(stop,0);
+ });
+}else{
+ amsg(urlOk?'Supabase library could not load. Check your internet.':'Set your Supabase Project URL in the code (SB_URL) first.','err');
+}
 function sum(a){return a.reduce(function(s,e){return s+e.profit},0)}
 var rng='ALL',cal=new Date();cal.setDate(1);
 function pad(n){return String(n).padStart(2,'0')}
@@ -471,12 +681,6 @@ function calendar(){
    else h+='<div class="cd"><i>'+dn+'</i></div>'}
   h+='<div class="cd '+(wd?(wk>=0?'up':'dn'):'')+'"><i>Week '+(r+1)+'</i>'+(wd?'<b>'+d0(wk)+'</b><small>'+wd+' traded days</small>':'')+'</div>'}
  $('cal').innerHTML='<div class="ph"><div><h2 class="ct">Monthly P&amp;L</h2><div class="'+cls(mt)+'" style="font-weight:600">'+usd(mt)+'</div></div><div class="cn"><button type="button" data-m="-1" aria-label="Previous month">‹</button><span>'+cal.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</span><button type="button" data-m="1" aria-label="Next month">›</button></div></div><div class="cal">'+h+'</div>';
-}
-function akv(){
- var a=asc(),n=a.length,t=sum(a),w=a.filter(win),l=a.filter(function(e){return e.out==='Loss'}),gw=sum(w),gl=-sum(l),cu=0,pk=0,dd=0;
- a.forEach(function(e){cu+=e.profit;if(cu>pk)pk=cu;if(pk-cu>dd)dd=pk-cu});
- function kp(lb,v,s,c){return '<div class="kpi"><span>'+lb+'</span><b class="'+(c||'')+'">'+v+'</b><small>'+s+'</small></div>'}
- return kp('Net P&amp;L',n?usd(t):'–',n+' trades',cls(t))+kp('Win rate',n?Math.round(w.length/n*100)+'%':'–',w.length+' wins · '+l.length+' losses')+kp('Profit factor',gl>0?(gw/gl).toFixed(2):gw>0?'∞':'–','Gross profit ÷ gross loss')+kp('Expectancy',n?usd(t/n):'–','Average per trade',cls(t))+kp('Max drawdown',dd?'-'+f2(dd):'–','Peak to trough','neg')
 }
 function sessv(){
  var defs=[[SESS[1],'London','GB','7 AM – 1 PM'],[SESS[2],'New York','US','1 PM – 10 PM'],[SESS[0],'Asia','JP','12 AM – 6 AM'],[SESS[3],'Overlap','L+N','London + NY']];
@@ -590,7 +794,7 @@ function dash(){
   +kp('Win rate',n?wr+'%':'–',w+' wins · '+(n-w)+' others','','<div class="bar2"><i style="width:'+wr+'%"></i></div>')
   +kp('Profit factor',gl>0?(gw/gl).toFixed(2):gw>0?'∞':'–','Avg max pips '+(mp.length?(mp.reduce(function(s,e){return s+e.maxp},0)/mp.length).toFixed(1):'–'))
   +kp('Risk free used',n?Math.round(rf/n*100)+'%':'–',rf+' of '+n+' trades');
- $('perf').innerHTML=perf();calendar();$('ak').innerHTML=akv();$('sess').innerHTML=sessv();$('dc').innerHTML=dcv();$('ov').innerHTML=ov();$('ls').innerHTML=lsv();$('rt').innerHTML=rtv();$('radars').innerHTML=radars();
+ $('perf').innerHTML=perf();calendar();$('sess').innerHTML=sessv();$('dc').innerHTML=dcv();$('ov').innerHTML=ov();$('ls').innerHTML=lsv();$('rt').innerHTML=rtv();$('radars').innerHTML=radars();
  $('tbls').innerHTML=tbl('By session',SESS,function(e){return e.session})+tbl('By day',WEEK,function(e){return dayOf(e.date)});
 }
 function list(){
@@ -635,7 +839,7 @@ function render(){dash();list();hist()}
 function route(){
  var h=location.hash.slice(1);if(['dashboard','analytics','history','trades','new'].indexOf(h)<0)h='dashboard';
  ['dashboard','analytics','history','trades','new'].forEach(function(v){$('v-'+v).hidden=v!==h;var t=$('t-'+v);if(v===h)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
- window.scrollTo(0,0);$('pt').textContent={dashboard:'PankajFX',analytics:'Analytics',history:'Trading history',trades:'Trades','new':'New trade'}[h];
+ window.scrollTo(0,0);$('pt').textContent={dashboard:'Dashboard',analytics:'Analytics',history:'Trading history',trades:'Trades','new':'New trade'}[h];
 }
 window.addEventListener('hashchange',route);
 $('t-new').addEventListener('click',function(){if(editId)$('f').reset()});
@@ -726,14 +930,13 @@ $('hist').addEventListener('click',function(ev){var t=ev.target,k=t.getAttribute
 $('pd').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 try{var th=localStorage.getItem('fxj-theme');if(th)document.documentElement.setAttribute('data-theme',th)}catch(e){}
 $('th').onclick=function(){var r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',t);try{localStorage.setItem('fxj-theme',t)}catch(e){}};
-load(function(r){
- if(r===null){try{r=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){r=[]}}
- data=r;
+function boot(){
  if(!data.length){try{JSON.parse(localStorage.getItem('forex-journal-v1')||'[]').forEach(function(x){data.push({id:x.id,date:(x.open||'').slice(0,10),session:x.session,pair:x.pair,dir:x.dir,lot:x.lot,sl:x.sl,open:(x.open||'').slice(11,16),close:(x.close||'').slice(11,16),out:x.out,profit:x.profit,setup:'',conf:x.conf||'',tp:x.tp?x.tp+' pips':'',fb:x.fb||'',rf:'No',maxp:'',imgs:{before:'',entry:x.img||'',after:''}})});if(data.length)save()}catch(e){}}
  var mk=cal.getFullYear()+'-'+pad(cal.getMonth()+1);
  if(data.length&&!data.some(function(e){return String(e.date).slice(0,7)===mk})){var ld=String(asc()[data.length-1].date);if(ld.length>=7)cal=new Date(+ld.slice(0,4),+ld.slice(5,7)-1,1)}
  $('date').value=today();calc();render();route();
-});
+}
+
 })();
 </script>
 </body>
